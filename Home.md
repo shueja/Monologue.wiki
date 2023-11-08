@@ -11,14 +11,17 @@ The first step to using Monologue is to add it to your robot project as a depend
 
 To add the dependency, we only need to add a couple lines to your project’s build.gradle. First, add the following:
 
+```
 repositories {
   maven { url 'https://jitpack.io' }
 }
+```
 
 Secondly, add the following to the `dependencies` list:
 
+```
 implementation 'com.github.shueja-personal:Monologue:RELEASE_TAG'
-
+```
 where RELEASE_TAG is the [latest release version tag](https://github.com/shueja-personal/Monologue/releases) (e.g. v1.0.0).
 
 ### Setting Up the Logger
