@@ -6,7 +6,9 @@ Monologue is a Java annotation-based logging library for FRC. With Monologue, ex
 
 ## Getting Started
 ### Installation
+
 > For teams already familiar with [Oblog](https://github.com/Oblarg/Oblog), the setup process for Monologue is very similar.
+
 The first step to using Monologue is to add it to your robot project as a dependency. Monologue is distributed using [jitpack](https://jitpack.io/).
 
 To add the dependency, we only need to add a couple lines to your project’s build.gradle. First, add the following:
