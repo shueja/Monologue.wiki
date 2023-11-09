@@ -22,9 +22,9 @@ repositories {
 Secondly, add the following to the `dependencies` list:
 
 ```
-implementation 'com.github.shueja-personal:Monologue:RELEASE_TAG'
+implementation 'com.github.shueja:Monologue:RELEASE_TAG'
 ```
-where RELEASE_TAG is the [latest release version tag](https://github.com/shueja-personal/Monologue/releases) (e.g. v1.0.0).
+where RELEASE_TAG is the [latest release version tag](https://github.com/shueja/Monologue/releases) (e.g. v1.0.0).
 
 ### Setting Up the Logger
 The first step of setting up Monologue is choosing a base class. `Robot.java` is a good choice for this, though for command-based teams, `RobotContainer.java` is a good alternative. The important part is to setup the logger after all contained classes have been constructed, typically at the end of `robotInit()` or the `RobotContainer` constructor. Your base class needs to implement `monologue.Logged`, so that Monologue can create a level in the logging structure for it. 
