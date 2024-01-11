@@ -71,5 +71,39 @@ Monologue offers two annotations (`@Log.NT`, `@Log.File`), which can be applied 
 * Arrays of the above struct-serializable types.
 * Sendables such as Field2d and Mechanism2d. (Note that these will always publish to NetworkTables, and ignore the file-only and lazy-logging features of Monologue. This is due to limitations in the Sendable API.)
 
+### Logging Levels
+
+Each annotated field can be set up with an optional logging level. These determine how Monologue handles the field based on the global `fileOnly` flag. 
+
+#### `LogLevel.NOT_FILE_ONLY`
+
+When used with a `@Log.File` annotation, the field will only appear in the datalog, and only while `fileOnly` is false.
+When used with a `@Log.NT` annotation, the field will appear on NetworkTables and in the datalog, but only while `fileOnly` is false.
+When `fileOnly` is true, the field will not be logged at all.
+
+#### `LogLevel.DEFAULT`
+
+If a level is not specified, this level will be used.
+When used with a `@Log.File` annotation, the field will appear in the datalog at all times, and will not appear on NetworkTables.
+When used with a `@Log.NT` annotation, the field will appear in the datalog at all times. Additionally, the field will appear on NetworkTables, only while `fileOnly` is false.
+
+#### `LogLevel.OVERRIDE_FILE_ONLY`
+
+When used with a `@Log.File` annotation, the field will appear in the datalog at all times, and will not appear on NetworkTables.
+When used with a `@Log.NT` annotation, the field will appear in the datalog at all times and on NetworkTables at all times, regardless of the value of `fileOnly`. 
+
+> Use OVERRIDE_FILE_ONLY for any values you want to communicate over NetworkTables while `fileOnly` is false. This includes driver dashboards and custom coprocessor communication (though Monologue is not recommended for building NetworkTables communication protocols to coprocessors).
+
+## Imperative logging within `Logged` classes
+
+By making a class implement `Logged`, you not only mark it for Monologue to include in the logging tree, you also gain access to methods that allow you to one-shot log additional fields to the right place in the logging tree.
+
+To imperatively log an additional value, call `this.log(String key, T value, LogLevel level)`. The `level` parameter is optional, and Monologue will use `LogLevel.DEFAULT` if not specified. The key will be relative to the Logged class's place in the tree. Therefore, if you are in a class that is logged as `/Robot/drivetrain`, and call `log("error", 2.4)`, an entry will be in the logging tree under `/Robot/drivetrain/error`, with a value of `2.4`. 
+
+There are three major caveats with this feature. 
+1. `log` calls made before `Monologue.setupMonologue` is called will be silently dropped. This includes calls made in the constructor of the `Logged` class.
+2. Sendables cannot be logged using these calls, but all other data types above are supported.
+3. Using a key that conflicts with the name of an annotated field or method will likely cause conflicting data recorded in the datalog, and will possibly cause NetworkTables errors. Making `log` calls to the same key from different places in the class will not cause this issue. 
+
 
 
