@@ -42,7 +42,7 @@ public class Robot extends TimedRobot implements Logged {
       ... 
       boolean fileOnly = false;
       boolean lazyLogging = false;
-      Monologue.setupMonologue(this, "/Robot", fileOnly, lazyLogging);
+      Monologue.setupMonologue(this, "Robot", fileOnly, lazyLogging);
   }
   
   @Override
@@ -56,7 +56,7 @@ public class Robot extends TimedRobot implements Logged {
 ```
 The first argument to `Monologue.setupLogging()` is the root `Logged` class, which is Robot, or `this`. The second argument is the path to use for the root container. In this case, values being logged would show up in NetworkTables and DataLog under `/Robot/variableName`.
 
-> IMPORTANT: Ensure your path starts with a forward slash `/` to comply with NetworkTables convention.
+> IMPORTANT: Forward slashes as path separators is permitted in the `rootPath`. However, do not start your `rootPath` with more than one leading forward slash. Monologue will accept `/Robot` or `Robot` as the same path (and will add a slash if necessary to log under `/Robot`). However, additional leading slashes lead to client-dependent display behavior and should generally be avoided.
 
 That is all that is required to configure Monologue to capture all your logged values periodically, publish them to NetworkTables, and add them to the on-robot data logging. Next, let's set up some values to log. 
 
