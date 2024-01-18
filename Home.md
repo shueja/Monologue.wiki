@@ -75,6 +75,11 @@ Monologue offers two annotations (`@Log.NT`, `@Log.File`), which can be applied 
 
 Each annotated field can be set up with an optional logging level. These determine how Monologue handles the field based on the global `fileOnly` flag. 
 
+| `fileOnly=false`     | `@Log.NT` | `@Log.File` | `fileOnly=true` | `@Log.NT` | `@Log.File` |
+|----------------------|-----------|-------------|-----------------|-----------|-------------|
+| `DEFAULT`            | NT, file  | file        |                 | file      | file        |
+| `NOT_FILE_ONLY`      | NT, file  | file        |                 | none      | none        |
+| `OVERRIDE_FILE_ONLY` | NT, file  | file        |                 | NT, file  | file        |
 #### `LogLevel.NOT_FILE_ONLY`
 
 When used with a `@Log.File` annotation, the field will only appear in the datalog, and only while `fileOnly` is false.
