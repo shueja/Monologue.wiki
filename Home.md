@@ -5,7 +5,15 @@
 Monologue is a Java annotation-based logging library for FRC. With Monologue, extensive telemetry and on-robot logging can be added to your robot code with minimal code footprint and design restrictions. 
 
 ## Getting Started
-### Installation
+
+### Setup Steps
+1. Install Monologue.
+2. Choose a root object, make it implement `monologue.Logged` and call `Monologue.setupLogging(...)`. See below for details.
+3. Call `Monologue.updateAll()` periodically. If this is not called, logging entries will appear without values.
+4. Add logging annotations to fields and methods you want to capture. During `Monologue.setupLogging(...)`, Monologue will recursively search for annotations through the root object and any of its class-scope variables that also implement `Logged`. 
+5. Add imperative logging calls within `Logged` classes for variables that can't or shouldn't be put in class-scope.
+
+### 1. Installation
 
 > For teams already familiar with [Oblog](https://github.com/Oblarg/Oblog), the setup process for Monologue is very similar.
 
@@ -26,8 +34,8 @@ implementation 'com.github.shueja:Monologue:RELEASE_TAG'
 ```
 where RELEASE_TAG is the [latest release version tag](https://github.com/shueja/Monologue/releases) (e.g. v1.0.0).
 
-### Setting Up the Logger
-The first step of setting up Monologue is choosing a base class. `Robot.java` is a good choice for this, though for command-based teams, `RobotContainer.java` is a good alternative. The important part is to setup the logger after all contained classes have been constructed, typically at the end of `robotInit()` or the `RobotContainer` constructor. Your base class needs to implement `monologue.Logged`, so that Monologue can create a level in the logging structure for it. 
+### 2. Setting Up the Logger
+The first step of setting up Monologue is choosing a class to be the root of the logging tree. `Robot.java` is a good choice for this, though for command-based teams, `RobotContainer.java` is a good alternative. The important part is to setup the logger after all contained classes have been constructed, typically at the end of `robotInit()` or the `RobotContainer` constructor. Your base class needs to implement `monologue.Logged`, so that Monologue can create a level in the logging structure for it. 
 
 A basic configuration for a simple TimedRobot project would be like this:
 ```java
@@ -50,6 +58,7 @@ public class Robot extends TimedRobot implements Logged {
      // setFileOnly is used to shut off NetworkTables broadcasting for most logging calls.
      // Basing this condition on the connected state of the FMS is a suggestion only.
      Monologue.setFileOnly(DriverStation.isFMSConnected());
+     // This method needs to be called periodically, or no logging annotations will process properly.
      Monologue.updateAll();
   }
 }
@@ -58,9 +67,11 @@ The first argument to `Monologue.setupLogging()` is the root `Logged` class, whi
 
 > IMPORTANT: Forward slashes as path separators is permitted in the `rootPath`. However, do not start your `rootPath` with more than one leading forward slash. Monologue will accept `/Robot` or `Robot` as the same path (and will add a slash if necessary to log under `/Robot`). However, additional leading slashes lead to client-dependent display behavior and should generally be avoided.
 
+After you have set up the logger, add a periodic call to `Monologue.updateAll()`, as in the above example.
+
 That is all that is required to configure Monologue to capture all your logged values periodically, publish them to NetworkTables, and add them to the on-robot data logging. Next, let's set up some values to log. 
 
-## The Logging Annotations
+## 4. Logging Annotations
 Monologue offers two annotations (`@Log.NT`, `@Log.File`), which can be applied to variables of supported types, or methods that return the supported types. Note that any method you apply the annotation to will be run **every** periodic loop. To use these, simply annotate the field or method with the desired annotation. The class containing the annotated field **must** implement `Logged`, even your root container.  Once a class has been declared `Logged`, Monologue will automatically search it for annotated fields and getters to capture - as long as it is reachable from the specified root through a direct sequence of `Logged` parent classes (the logger will recursively search down the tree of all `Logged` fields from the root container and place the values in the NT/DataLog tree according to the class structure.).
 
 ### Annotatable Data Types
@@ -99,7 +110,7 @@ When used with a `@Log.NT` annotation, the field will appear in the datalog at a
 
 > Use OVERRIDE_FILE_ONLY for any values you want to communicate over NetworkTables while `fileOnly` is false. This includes driver dashboards and custom coprocessor communication (though Monologue is not recommended for building NetworkTables communication protocols to coprocessors).
 
-## Imperative logging within `Logged` classes
+## 5. Imperative logging within `Logged` classes
 
 By making a class implement `Logged`, you not only mark it for Monologue to include in the logging tree, you also gain access to methods that allow you to one-shot log additional fields to the right place in the logging tree.
 
