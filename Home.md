@@ -4,16 +4,14 @@
 
 Monologue is a Java annotation-based logging library for FRC. With Monologue, extensive telemetry and on-robot logging can be added to your robot code with minimal code footprint and design restrictions. 
 
-## Getting Started
-
-### Setup Steps
+## Setup Overview
 1. Install Monologue.
 2. Choose a root object, make it implement `monologue.Logged` and call `Monologue.setupLogging(...)`. See below for details.
 3. Call `Monologue.updateAll()` periodically. If this is not called, logging entries will appear without values.
 4. Add logging annotations to fields and methods you want to capture. During `Monologue.setupLogging(...)`, Monologue will recursively search for annotations through the root object and any of its class-scope variables that also implement `Logged`. 
 5. Add imperative logging calls within `Logged` classes for variables that can't or shouldn't be put in class-scope.
 
-### 1. Installation
+## 1. Installation
 
 > For teams already familiar with [Oblog](https://github.com/Oblarg/Oblog), the setup process for Monologue is very similar.
 
@@ -34,7 +32,7 @@ implementation 'com.github.shueja:Monologue:RELEASE_TAG'
 ```
 where RELEASE_TAG is the [latest release version tag](https://github.com/shueja/Monologue/releases) (e.g. v1.0.0).
 
-### 2. Setting Up the Logger
+## 2. Setting Up the Logger
 The first step of setting up Monologue is choosing a class to be the root of the logging tree. `Robot.java` is a good choice for this, though for command-based teams, `RobotContainer.java` is a good alternative. The important part is to setup the logger after all contained classes have been constructed, typically at the end of `robotInit()` or the `RobotContainer` constructor. Your base class needs to implement `monologue.Logged`, so that Monologue can create a level in the logging structure for it. 
 
 A basic configuration for a simple TimedRobot project would be like this:
@@ -66,6 +64,9 @@ public class Robot extends TimedRobot implements Logged {
 The first argument to `Monologue.setupLogging()` is the root `Logged` class, which is Robot, or `this`. The second argument is the path to use for the root container. In this case, values being logged would show up in NetworkTables and DataLog under `/Robot/variableName`.
 
 > IMPORTANT: Forward slashes as path separators is permitted in the `rootPath`. However, do not start your `rootPath` with more than one leading forward slash. Monologue will accept `/Robot` or `Robot` as the same path (and will add a slash if necessary to log under `/Robot`). However, additional leading slashes lead to client-dependent display behavior and should generally be avoided.
+
+
+## 3. `Monologue.updateAll()`
 
 After you have set up the logger, add a periodic call to `Monologue.updateAll()`, as in the above example.
 
