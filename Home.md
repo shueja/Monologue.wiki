@@ -33,7 +33,9 @@ implementation 'com.github.shueja:Monologue:RELEASE_TAG'
 where RELEASE_TAG is the [latest release version tag](https://github.com/shueja/Monologue/releases) (e.g. v1.0.0).
 
 ## 2. Setting Up the Logger
-The first step of setting up Monologue is choosing a class to be the root of the logging tree. `Robot.java` is a good choice for this, though for command-based teams, `RobotContainer.java` is a good alternative. The important part is to setup the logger after all contained classes have been constructed, typically at the end of `robotInit()` or the `RobotContainer` constructor. Your base class needs to implement `monologue.Logged`, so that Monologue can create a level in the logging structure for it. 
+The first step of setting up Monologue is choosing a class to be the root of the logging tree. `Robot.java` is a good choice for this, though for command-based teams, `RobotContainer.java` is a good alternative. The important part is to setup the logger after all contained classes have been constructed, typically at the end of `robotInit()` or the `RobotContainer` constructor.
+
+> IMPORTANT: Your base class needs to implement `monologue.Logged`, so that Monologue can create a level in the logging structure for it. 
 
 A basic configuration for a simple TimedRobot project would be like this:
 ```java
