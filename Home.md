@@ -33,11 +33,13 @@ implementation 'com.github.shueja:Monologue:RELEASE_TAG'
 where RELEASE_TAG is the [latest release version tag](https://github.com/shueja/Monologue/releases) (e.g. v1.0.0).
 
 ## 2. Setting Up the Logger
-The first step of setting up Monologue is choosing a class to be the root of the logging tree. `Robot.java` is a good choice for this, though for command-based teams, `RobotContainer.java` is a good alternative. The important part is to setup the logger after all contained classes have been constructed, typically at the end of `robotInit()` or the `RobotContainer` constructor.
+Choose a class to be the root of the logging tree. Monologue will log any annotated fields in this class, in `Logged`-implementing objects that are fields of this class, and so on recursively to build a "tree" of logged fields.
+
+`Robot.java` is a good choice for a base class, though for command-based teams, `RobotContainer.java` is a good alternative. Be sure to set up the logger after all contained `Logged` classes have been constructed, typically at the end of `robotInit()` or the `RobotContainer` constructor.
 
 > IMPORTANT: Your base class needs to implement `monologue.Logged`, so that Monologue can create a level in the logging structure for it. 
 
-A basic configuration for a simple TimedRobot project would be like this:
+A basic configuration  for a simple TimedRobot project would be like this:
 ```java
 package frc.robot;
 
@@ -63,7 +65,7 @@ public class Robot extends TimedRobot implements Logged {
   }
 }
 ```
-The first argument to `Monologue.setupLogging()` is the root `Logged` class, which is Robot, or `this`. The second argument is the path to use for the root container. In this case, values being logged would show up in NetworkTables and DataLog under `/Robot/variableName`.
+The first argument to `Monologue.setupLogging()` is the root `Logged` class, which is Robot, or `this`. The second argument is the path to use for the root container. In this case, values being logged would show up in NetworkTables and DataLog under `/Robot/variableName`. See section 4 
 
 > IMPORTANT: Forward slashes as path separators is permitted in the `rootPath`. However, do not start your `rootPath` with more than one leading forward slash. Monologue will accept `/Robot` or `Robot` as the same path (and will add a slash if necessary to log under `/Robot`). However, additional leading slashes lead to client-dependent display behavior and should generally be avoided.
 
@@ -72,10 +74,14 @@ The first argument to `Monologue.setupLogging()` is the root `Logged` class, whi
 
 After you have set up the logger, add a periodic call to `Monologue.updateAll()`, as in the above example.
 
-That is all that is required to configure Monologue to capture all your logged values periodically, publish them to NetworkTables, and add them to the on-robot data logging. Next, let's set up some values to log. 
+ Monologue to capture all your logged values periodically, publish them to NetworkTables, and add them to the on-robot data logging. Next, let's set up some values to log. 
 
 ## 4. Logging Annotations
-Monologue offers two annotations (`@Log.NT`, `@Log.File`), which can be applied to variables of supported types, or methods that return the supported types. Note that any method you apply the annotation to will be run **every** periodic loop. To use these, simply annotate the field or method with the desired annotation. The class containing the annotated field **must** implement `Logged`, even your root container.  Once a class has been declared `Logged`, Monologue will automatically search it for annotated fields and getters to capture - as long as it is reachable from the specified root through a direct sequence of `Logged` parent classes (the logger will recursively search down the tree of all `Logged` fields from the root container and place the values in the NT/DataLog tree according to the class structure.).
+Monologue offers two annotations (`@Log.NT`, `@Log.File`), which can be applied to variables of supported types, or methods that return the supported types.
+
+> `@Log` used alone is an alias for `@Log.NT`. For clarity, this section will use `@Log.NT`.
+
+Note that any method you apply the annotation to will be run **every** periodic loop. To use these, simply annotate the field or method with the desired annotation. The class containing the annotated field **must** implement `Logged`, even if it is your root container.  Once a class has been declared `Logged`, Monologue will automatically search it for annotated fields and getters to capture - as long as it is reachable from the specified root through a direct sequence of `Logged` parent classes (the logger will recursively search down the tree of all `Logged` fields from the root container and place the values in the NT/DataLog tree according to the class structure).
 
 ### Annotatable Data Types
 * Primitives: `int, long, float, double, boolean`
@@ -119,10 +125,14 @@ By making a class implement `Logged`, you not only mark it for Monologue to incl
 
 To imperatively log an additional value, call `this.log(String key, T value, LogLevel level)`. The `level` parameter is optional, and Monologue will use `LogLevel.DEFAULT` if not specified. The key will be relative to the Logged class's place in the tree. Therefore, if you are in a class that is logged as `/Robot/drivetrain`, and call `log("error", 2.4)`, an entry will be in the logging tree under `/Robot/drivetrain/error`, with a value of `2.4`. 
 
-There are three major caveats with this feature. 
+There are **three major caveats** with this feature. 
 1. `log` calls made before `Monologue.setupMonologue` is called will be silently dropped. This includes calls made in the constructor of the `Logged` class.
 2. Sendables cannot be logged using these calls, but all other data types above are supported.
 3. Using a key that conflicts with the name of an annotated field or method will likely cause conflicting data recorded in the datalog, and will possibly cause NetworkTables errors. Making `log` calls to the same key from different places in the class will not cause this issue. 
 
+## Lazy Logging
 
+To prevent datalog files becoming bloated with multiple records of a value that hasn't changed since the last update, Monologue offers a lazy logging feature. This can only be configured when setting up the logger. When lazy logging is enabled, Monologue will compare the current value-to-be-logged with the value from the previous `updateAll()` call. If the values are equal in their contents, Monologue will not write another record to the log or to NT.
+
+Please note that comparisons of arrays are most efficient if the array does not change length from one `updateAll()` call to another.
 
